@@ -16,8 +16,6 @@ $pagevars=array(
 "author" => "Wikepage",
 // Theme
 "theme" => "2008-1",
-//Maximum Number of Blog entries per page
-"blogmax" => 9,
 // Upload config
 // ------------------
 // Set maximum file limit (in bits) (~1Mb in default)
@@ -261,7 +259,7 @@ function blogout($archive=false){
 					unset($filem[0]);
 					$raw=implode("", $filem);
 					// filter!
-					$raw=filter(trim($raw), "blog");
+					$raw=filter(trim($raw));
 					$a=explode("_", "$data_dir/$page");
 					$b=explode("-", $a[0]);
 					$c=explode("-", $a[1]);
@@ -285,7 +283,7 @@ function blogout($archive=false){
 }
 
 // Wiki Style to HTML
-function filter($raw, $type = 'wiki'){
+function filter($raw){
 	global $wiki_get, $langu;
 	require ('lang/'.$langu.'.inc');
 	$filtered=stripslashes(htmlchars($raw));
@@ -318,18 +316,12 @@ function filter($raw, $type = 'wiki'){
 	// []'ed words
 	$filtered=preg_replace("/\[([\w\s]+)\]/","<a href=\"index.php?$wiki_get=\\1\">\\1</a>", $filtered);
 	// Headers <h1><h2><h3>
-	if ($type=="blog"){
-		$filtered=preg_replace("/\n(!!!)(.+)\n/","\n</p><strong>\\2</strong>\n<p>",$filtered);
-		$filtered=preg_replace("/\n(!!)(.+)\n/","\n</p><strong>\\2</strong>\n<p>",$filtered);
-		$filtered=preg_replace("/\n(!)(.+)\n/","\n</p><strong>\\2</strong>\n<p>",$filtered);
-	}else{
-		$filtered=preg_replace("/\n(!!!)(.+)\n/","</p><h3>\\2</h3><p>",$filtered);
-		$filtered=preg_replace("/\n(!!)(.+)\n/","</p><h2>\\2</h2><p>",$filtered);
-		$filtered=preg_replace("/\n(!)(.+)\n/","</p><h1>\\2</h1><p>",$filtered);
-		// html new lines <br />
-		$filtered = str_replace("\n","<br />\n",$filtered);
-		$filtered=str_replace("\n\n","</p>\n<p>",$filtered);
-	}
+	$filtered=preg_replace("/\n(!!!)(.+)\n/","</p><h3>\\2</h3><p>",$filtered);
+	$filtered=preg_replace("/\n(!!)(.+)\n/","</p><h2>\\2</h2><p>",$filtered);
+	$filtered=preg_replace("/\n(!)(.+)\n/","</p><h1>\\2</h1><p>",$filtered);
+	// html new lines <br />
+	$filtered=str_replace("\n","<br />\n",$filtered);
+	$filtered=str_replace("\n\n","</p>\n<p>",$filtered);
 	// Decorations (bold, italic, underlined, boxed)
 	$filtered=preg_replace("/\*\*(.+)\*\*/U","<strong>\\1</strong>", $filtered);
 	$filtered=preg_replace("/__(.+)__/U","<span style=\"text-decoration: underline;\">\\1</span>", $filtered);
@@ -358,10 +350,6 @@ function filter($raw, $type = 'wiki'){
 		$filtered=str_replace("&lt;".$lang['abbrev_allpages']."&gt;", allpages(), $filtered);
 	if(strpos($filtered, "&lt;".$lang['abbrev_recentchanges']."&gt;") !== FALSE )
 		$filtered=str_replace("&lt;".$lang['abbrev_recentchanges']."&gt;", recentchanges(), $filtered);
-	if(strpos($filtered, "&lt;".$lang['blog_out']."&gt;") !== FALSE )
-		$filtered=str_replace("&lt;".$lang['blog_out']."&gt;", blogout(), $filtered);
-	if(strpos($filtered, "&lt;".$lang['blog_archive']."&gt;") !== FALSE )
-		$filtered=str_replace("&lt;".$lang['blog_archive']."&gt;", blogout(true), $filtered);
 	//html table
 	$filtered=preg_replace("/\|\|\|\|(.+)\|\|\|\|/U","</p>\n<table>\n<tr><td>\\1</td></tr>\n</table><p>", $filtered);
 	$filtered=preg_replace("/(.+)\|\|/U","\\1</td><td>", $filtered);
@@ -440,49 +428,18 @@ function editpage($file) {
 	require ('lang/'.$langu.'.inc');
 	$already="";
 	$mainmenu="";
-	$filer="$data_dir/".$lang['blog_input_page'];
-	if (substr_count($file, "Entry-")!=0 or $file==$filer){
-		if($file!=$filer)
-			if(file_exists($file)) $already=file("$file");
-		if (file_exists($themedir."newentry.html"))
-			$template = file($themedir."newentry.html");
-		else
-			echo " (Newentry) ".$lang['filenotfound']."<br />\n";
-		$template=implode("", $template);
-		$firstLine=(is_array($already) && isset($already[0])) ? stripslashes($already[0]) : '';
-		$blogimage=explode("]", ltrim($firstLine, '!'));
-		$blogimage=ltrim($blogimage[0] ?? '', "[");
-		$subject=preg_replace("/\[([\w\.:\/~@\,\?\%=\+\-;#&]+\.(png|gif|jpg))\]/", "", ltrim($firstLine, '!'));
-		$whole=str_replace("<!--subject-->", ltrim($subject ?? ''), $template);
-		$whole=str_replace("<!--submit-->", $lang['submit'], $whole);
-		$alreadyContent=(is_array($already) && count($already) > 1) ? stripslashes(implode("", array_slice($already, 1))) : '';
-		$whole=str_replace("<!--already-->", $alreadyContent, $whole);
-		//Get Images in blog image directory
-		$handle=opendir("data/files/");
-		$images="<option>".$lang['noimage']."</option>";
-		while( $newfile=readdir($handle) ) {
-			if(preg_match("/([\w\.:\/~@\,\?\%=\+\-;#&]+\.(png|gif|jpg))/",$newfile) ) {
-				if($newfile == $blogimage)
-					$images .= "<option selected>".$newfile."</option>";
-				else
-					$images .= "<option>".$newfile."</option>";
-			}
-		}
-		$whole=str_replace("<!--blog_imagelist-->", $images, $whole);
-	} else {
-		if(file_exists($file))
-			$already=implode("", file( "$file" ));
-		//load menu file
-		$mainmenu=implode("", file('data/'.$langu.'_menu.txt'));
-		if(file_exists($themedir."edit.html"))
-			$template=file($themedir."edit.html");
-		else
-			echo " (Edit) ".$lang['filenotfound']."<br />\n";
-		$template=implode("", $template);
-		$whole=str_replace("<!--mainmenu-->",stripslashes($mainmenu),$template);
-		$whole=str_replace("<!--submit-->",$lang['submit'],$whole);
-		$whole=str_replace("<!--already-->",stripslashes($already),$whole);
-	}
+	if(file_exists($file))
+		$already=implode("", file("$file"));
+	//load menu file
+	$mainmenu=implode("", file('data/'.$langu.'_menu.txt'));
+	if(file_exists($themedir."edit.html"))
+		$template=file($themedir."edit.html");
+	else
+		echo " (Edit) ".$lang['filenotfound']."<br />\n";
+	$template=implode("", $template);
+	$whole=str_replace("<!--mainmenu-->",stripslashes($mainmenu),$template);
+	$whole=str_replace("<!--submit-->",$lang['submit'],$whole);
+	$whole=str_replace("<!--already-->",stripslashes($already),$whole);
 	$uploadcode=$lang['uploadnote']."<input type=\"file\" name=\"userfile\" /><input type=\"hidden\" name=\"wiki\" value=\"".$pagename."\" />";
 	$whole=str_replace("<!--uploadsystem-->",stripslashes($uploadcode),$whole);
 	// locking file
@@ -507,7 +464,6 @@ $edit=False;
 $name="$data_dir/$page_default";
 
 if (isset($_GET['rss'])){
-	$rssname=$_GET['rss'];
 	header("Content-type: text/xml");
 	echo '<?xml version="1.0" encoding="'.$encoding.'"?>';
 ?>
@@ -518,35 +474,35 @@ if (isset($_GET['rss'])){
 <description><?php echo $pagevars["siteheader"]; ?></description>
 <language><?php echo $langu; ?></language>
 <?php
-if ($rssname=="blog" or $rssname=="Blog"){
 	$content="";
 	$handle=opendir($data_dir);
 	$allpages=array();
 	while($newfile=readdir($handle))
-		if(preg_match("/(Entry-[\w]+)/",$newfile))
-	$allpages[]=$newfile;
-	$max_pages=sizeof($allpages);
-	if($max_pages > 20)
+		if(preg_match("/([\w]+)/",$newfile))
+			$allpages[]=$newfile;
+	$max_pages=sizeof($allpages) / 3;
+	if( $max_pages < 20 )
 		$max_pages=20;
 	$counter=0;
-	while($counter < $max_pages) {
+	$date=mktime(12,0,0,date('m'),date('d'));
+	$day=0;
+	while($counter < $max_pages && $day < 40){
 		$today=array();
-		foreach($allpages as $page) {
+		foreach( $allpages as $page ){
 			$filetime=filemtime("$data_dir/$page");
-			$today[]=$page;
+			if((($filetime + 43199) > $date) && (($filetime - 43200) < $date))
+				$today[]=$page;
 		}
-		$today=array_reverse($today);
 		if(sizeof($today) > 0){
-			foreach( $today as $page ){
-				$filem=file("$data_dir/$page");
-				$raw=implode("", $filem );
+			foreach($today as $page){
+				$raw=implode("", file("$data_dir/$page"));
 				// filter!
 				$raw=filter($raw);
 				$content .="<item>";
-				$content .="<title>".htmlchars(ltrim(stripslashes($filem[0]),'!'))."</title>";
-				$content .="<description>".htmlchars(htmltotxt($raw))."</description>";
+				$content .="<title>$page</title>";
+				$content .="<description>".substr(htmlchars(htmltotxt($raw)), 0, 230)."...</description>";
 				$content .="<link>".$pagevars["url"]."?".$wiki_get."=".$page."</link>";
-				$content .="<pubDate>".gmdate("D, d M Y H:i:s", filemtime("$data_dir/$page"))." +0000</pubDate>";
+				$content .="<pubDate>".gmdate("D, d M Y ", $date).date("G:i:s", filemtime("$data_dir/$page")+(3600*$pagevars["timezone"]) )." +0000</pubDate>";
 				$content .="</item>";
 			}
 		}
@@ -556,46 +512,7 @@ if ($rssname=="blog" or $rssname=="Blog"){
 	}
 	$content.="</channel></rss>";
 	echo $content;
-	}else{
-		$content="";
-		$handle=opendir($data_dir);
-		$allpages=array();
-		while($newfile=readdir($handle))
-			if(preg_match("/([\w]+)/",$newfile))
-				$allpages[]=$newfile;
-		$max_pages=sizeof($allpages) / 3;
-		if( $max_pages < 20 )
-			$max_pages=20;
-		$counter=0;
-		$date=mktime(12,0,0,date('m'),date('d'));
-		$day=0;
-		while($counter < $max_pages && $day < 40){
-			$today=array();
-			foreach( $allpages as $page ){
-				$filetime=filemtime("$data_dir/$page");
-				if((($filetime + 43199) > $date) && (($filetime - 43200) < $date))
-					$today[]=$page;
-			}
-			if(sizeof($today) > 0){
-				foreach($today as $page){
-					$raw=implode("", file("$data_dir/$page"));
-					// filter!
-					$raw=filter( $raw );
-					$content .="<item>";
-					$content .="<title>$page</title>";
-					$content .="<description>".substr(htmlchars(htmltotxt($raw)), 0, 230)."...</description>";
-					$content .="<link>".$pagevars["url"]."?".$wiki_get."=".$page."</link>";
-					$content .="<pubDate>".gmdate("D, d M Y ", $date).date("G:i:s", filemtime("$data_dir/$page")+(3600*$pagevars["timezone"]) )." +0000</pubDate>";
-					$content .="</item>";
-				}
-			}
-			$counter +=sizeof($today);
-			$date -=86400;
-			$day +=1;
-		}
-		$content.="</channel></rss>";
-		echo $content;
-	}
+
 	die();
 }
 
@@ -618,53 +535,31 @@ if(isset($_POST["content"])){
 		$testpass="0";
 	if($testpass==$adminpassword || $passworks=="1"){
 		if(!file_exists($name)){
-			$dirname= "$data_dir/".$lang['blog_input_page'];
-			if ($name==$dirname){
-				$date=date("Y-m-d_H-i-s");
-				$name="$data_dir/Entry-".$date;
-			}
 			@touch($name);
 			@chmod($name, 0666);
 		}
-		if ($_POST["blogedit"]== "yes"){
-			$data=rtrim($_POST["content"])."\n";
-			if($_POST["blogimage"] != $lang['noimage'])
-				$data2="[".rtrim($_POST["blogimage"])."] ".rtrim($_POST["subject"])."\n";
-			else
-				$data2=rtrim($_POST["subject"])."\n";
-			// join and write
-			$handle=fopen("$name",'w');
-			$data="!".$data2.$data;
-			if(! fwrite($handle, $data)){
-				$data_perm=decoct(fileperms($name)) % 1000;
-				$data_owner=(fileowner($name));
-				$data_group=(filegroup($name));
-				die($lang['cantwriteinpage']);
-			}
-			fclose($handle);
-		}else{
-			$data=rtrim($_POST["content"])."\n";
-			$data2=rtrim($_POST["menucontent"])."\n";
-			// write file first
-			$handle=fopen("$name",'w');
-			if(! fwrite($handle, $data ) ) {
-				$data_perm=decoct(fileperms($name)) % 1000;
-				$data_owner=(fileowner($name));
-				$data_group=(filegroup($name));
-				die($lang['cantwriteinpage']);
-			}
-			fclose($handle);
-			// then write menu...
-			$menufile='data/'.$langu.'_menu.txt';
-			$handle=fopen("$menufile",'w');
-			if(! fwrite($handle, $data2)){
-				$data_perm=decoct(fileperms($name)) % 1000;
-				$data_owner=(fileowner($name));
-				$data_group=(filegroup($name));
-				die($lang['cantwriteinpage']);
-			}
-			fclose($handle);
+		$data=rtrim($_POST["content"])."\n";
+		$data2=rtrim($_POST["menucontent"])."\n";
+		// write file first
+		$handle=fopen("$name",'w');
+		if(! fwrite($handle, $data ) ) {
+			$data_perm=decoct(fileperms($name)) % 1000;
+			$data_owner=(fileowner($name));
+			$data_group=(filegroup($name));
+			die($lang['cantwriteinpage']);
 		}
+		fclose($handle);
+		// then write menu...
+		$menufile='data/'.$langu.'_menu.txt';
+		$handle=fopen("$menufile",'w');
+		if(! fwrite($handle, $data2)){
+			$data_perm=decoct(fileperms($name)) % 1000;
+			$data_owner=(fileowner($name));
+			$data_group=(filegroup($name));
+			die($lang['cantwriteinpage']);
+		}
+		fclose($handle);
+
 		//if upload something, then do!
 		$pagename=basename($name);
 		$filesize=$_FILES['userfile']['size']; // Get file size (in bits)

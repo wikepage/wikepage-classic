@@ -64,11 +64,6 @@ $lang['submit'] = "Submit";
 $lang['mainmenu'] = "Main Menu ";
 $lang['pagecontents'] = "Page Contents ";
 $lang['navi'] = "Navigation";
-$lang['blog_out']="blog_view";
-$lang['blog_archive']="blog_archive";
-$lang['blog_subject']="Subject:";
-$lang['blog_page']="Body:";
-$lang['blog_input_page']="Blog_Entry";
 $lang['activate_TOC']="Activate Table of Contents";
 $lang['TOC']="<div id=\"TOC\"><input type =\"button\" value =\"Table of Contents\" onclick =\"toggleTOC()\"></div>";
 $lang['nonews']="No News Found";
@@ -79,7 +74,6 @@ $lang['couldnotversioninfo']="System can not connect to internet. You can not im
 $lang['newversion']="There is a new version of Wikepage. Please upgrade.";
 $lang['next']="Next";
 $lang['prev']="Previous";
-$lang['noimage']="No Image...";
 $lang['copyleft'] = "<p>Permission is granted to copy, distribute and/or modify this document under the terms of the
  GNU Free Documentation License, Version 1.1 or any later version published by the <a href=\"http://www.fsf.org/\">
  Free Software Foundation</a>. If you don't agree please don't add content. <br />

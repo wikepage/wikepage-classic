@@ -20,8 +20,6 @@ $pagevars=array(
 "author" => "Wikepage",
 // Theme
 "theme" => "2008-1",
-//Maximum Number of Blog entries per page
-"blogmax" => 9,
 // Upload config
 // ------------------
 // Set maximum file limit (in bits) (~1Mb in default)

@@ -31,7 +31,7 @@ For example :[wike.gif], But if you want to use linked image then: [http://www.c
 !! Variable System
 Wikepage system has commands set. There are three of them recently:
 * lng variable: must be set to two letter language\'s abbreviation, like \"en\" for English, \"tr\" for Turkish. Usage (in any pages): [lng=en|English], [lng=en|en.gif]
-* rss variable: \"yes\" for recently changes rss output and \"blog\" for blog\'s rss output. Usage: [rss=blog|Blog RSS Output], [rss=yes|rss_wiki.gif]
+* rss variable: \"yes\" for recently changes rss output. Usage: [rss=yes|rss_wiki.gif]
 * file variable: Used for file links into data/files folder. Usage [file=filename.pdf|Information about file]
 
 !! Template System
@@ -45,7 +45,7 @@ Wikepage has table support.Just begin the line with 4 pipes (|), for each column
 
 !! RSS Feeds
 Wikepage has a maximum of one RSS feed support per page. To include a RSS feed into any page just begin with 2 special parenthesis ({), then write URL of feed , then  put a pipe (|) and then write how many feed that you want to show in your page, and close with 2 special parenthesis (}).
-{{http://www.wikepage.org/index.php?rss=blog|1}}  
+{{http://www.wikepage.org/index.php?rss=rss|1}}  
 
 !! Coloring
 For coloring: Just begin with 2 sharps (#) then input color name and 2 sharps more.. then write the writings that will be colored, then 2 sharps to close. Entered colors used in font tag. Colors are Black, Silver, Gray, Maroon, Red, Purple, Fuchsia, Green, Lime, Olive, Yellow, Navy, Blue, Teal, Aqua and White of course. Or use RGB codes like #FF9900.
