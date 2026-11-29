@@ -95,111 +95,6 @@ function delpagefile($depa,$defi){
 	die($lang['processesok']." <p> <a href=\"index.php\">".$lang['returnhomepage']."</a>");
 }
 
-//----
-//Created by Global Syndication's RSS Parser
-function startElement($parser, $nam, $attrs){
-	global $rss_channel, $currently_writing, $main;
-	switch($nam){
-		case "RSS":
-		case "RDF:RDF":
-		case "ITEMS":
-			$currently_writing = "";
-			break;
-		case "CHANNEL":
-			$main = "CHANNEL";
-			break;
-		case "IMAGE":
-			$main = "IMAGE";
-			$rss_channel["IMAGE"] = array();
-			break;
-		case "ITEM":
-			$main = "ITEMS";
-			break;
-		default:
-			$currently_writing = $nam;
-			break;
-	}
-}
-
-function endElement($parser, $nam){
-	global $rss_channel, $currently_writing, $item_counter;
-	$currently_writing = "";
-	if ($nam == "ITEM")
-		$item_counter++;
-}
-
-function characterData($parser, $rssdata){
-	global $rss_channel, $currently_writing, $main, $item_counter;
-	if ($currently_writing != ""){
-		switch($main){
-			case "CHANNEL":
-				if (isset($rss_channel[$currently_writing]))
-					$rss_channel[$currently_writing] .= $rssdata;
-				else
-					$rss_channel[$currently_writing] = $rssdata;
-				break;
-			case "IMAGE":
-				if (isset($rss_channel[$main][$currently_writing]))
-					$rss_channel[$main][$currently_writing] .= $rssdata;
-				else
-					$rss_channel[$main][$currently_writing] = $rssdata;
-				break;
-			case "ITEMS":
-				if (isset($rss_channel[$main][$item_counter][$currently_writing]))
-					$rss_channel[$main][$item_counter][$currently_writing] .= $rssdata;
-				else
-					$rss_channel[$main][$item_counter][$currently_writing] = $rssdata;
-				break;
-		}
-	}
-}
-
-function RSSParse($rssfile, $itemcoun){
-	global $rss_channel, $lang, $currently_writing, $main, $item_counter, $rssdata;
-	if(!function_exists('xml_parser_create'))
-		return '(RSS: XML extension not available)';
-	set_time_limit(300);
-	if (isset($rss_channel))
-		unset($rss_channel);
-	$rss_channel=array();
-	$currently_writing="";
-	$main="";
-	$rssdata="";
-	$rssfile=str_replace("&amp;", "&", $rssfile);
-	$xml_parser=xml_parser_create();
-	xml_set_element_handler($xml_parser, "startElement", "endElement");
-	xml_set_character_data_handler($xml_parser, "characterData");
-	if (!($fr[$rssfile] = fopen($rssfile, "r")))
-		return($lang['couldnotxml']);
-	while ($rssdata = fread($fr[$rssfile], 4096))
-		if (!xml_parse($xml_parser, $rssdata, feof($fr[$rssfile])))
-			return(sprintf($lang['xmlerror']." %s ".$lang['atline']." %d",xml_error_string(xml_get_error_code($xml_parser)),xml_get_current_line_number($xml_parser)));
-	fclose($fr[$rssfile]);
-	xml_parser_free($xml_parser);
-	$news="";
-	$itemcoun++;
-	if ($itemcoun > count($rss_channel["ITEMS"]) || $itemcoun == "1")
-		$itemcoun=count($rss_channel["ITEMS"]);
-	if (isset($rss_channel["ITEMS"])){
-		if (count($rss_channel["ITEMS"]) > 0){
-			for($i = 0;$i < $itemcoun;$i++) {
-				if (isset($rss_channel["ITEMS"][$i]["LINK"])) {
-					if(strpos($rssfile, "news.google") === FALSE)
-						$news .= "\n <a href=\"".$rss_channel["ITEMS"][$i]["LINK"]."\">".$rss_channel["ITEMS"][$i]["TITLE"]."</a><br />";
-				}else{
-					if(strpos($rssfile, "news.google") === FALSE)
-						$news .="\n".$rss_channel["ITEMS"][$i]["TITLE"]."<br />";
-				}
-				$news .=$rss_channel["ITEMS"][$i]["DESCRIPTION"]."\n<p>";
-			}
-		}else{
-			$news .= $lang['nonews'];
-		}
-	}
-	return $news;
-}
-//----
-
 function findpage(){
 	global $wiki_get, $name, $data_dir, $langu;
 	require ('lang/'.$langu.'.inc');
@@ -454,19 +349,6 @@ function filter($raw, $type = 'wiki'){
 	// <pre> blocks
 	$filtered=preg_replace("/(?<=\n) (.*)(\n)/","</p><pre>\\1</pre><p>", $filtered);
 	$filtered=preg_replace("/<\/pre><p>(\s)*<\/p><pre>/","", $filtered);
-	//RSS parsing
-	if(function_exists('xml_parser_create') && strpos($filtered, "{{") !== FALSE){
-		preg_match_all("/\{\{(.+)\|(.+)\}\}/i",$filtered,$a,PREG_PATTERN_ORDER);
-		$d=array();
-		foreach ($a as $b){ 
-			$c = count ($b);
-			$d = array_merge($d, $b);
-		}
-		for ($i=0;$i<$c;$i++){
-			$e=preg_split("/\{\{(.+)\|(.+)\}\}/i",$d[$i],-1,PREG_SPLIT_DELIM_CAPTURE);
-			$filtered=str_replace($d[$i], RSSParse($e[1],$e[2]), $filtered);
-		}				
-	}
 	// add specials, control first for improper usage
 	if(strpos($filtered, "&lt;".$lang['abbrev_findpage']."&gt;") !== FALSE )
 		$filtered=str_replace("&lt;".$lang['abbrev_findpage']."&gt;", findpage(), $filtered);

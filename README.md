@@ -3,7 +3,7 @@
 [![PHP Version](https://img.shields.io/badge/PHP-Engine-777BB4.svg?logo=php&logoColor=white)](https://www.php.net/)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
 
-**Wikepage** is a lightweight, easy-to-use Wiki/Blog hybrid engine derived from [Tipiwiki2](http://tipiwiki.sourceforge.net/). It enhances the base project with critical security patches, structure password protection, RSS feed import/export, HTML tables, file uploads, and native multi-language/multi-site support.
+**Wikepage** is a lightweight, easy-to-use Wiki/Blog hybrid engine derived from [Tipiwiki2](http://tipiwiki.sourceforge.net/). It enhances the base project with critical security patches, structure password protection, RSS feed export, HTML tables, file uploads, and native multi-language/multi-site support.
 
 ---
 

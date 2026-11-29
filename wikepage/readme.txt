@@ -4,7 +4,7 @@ Wikepage 2007.2 Opus 13 "Landauer-B�ttiker" Wiki/Blog Hybrid Engine
 Wikepage is a wiki-standard, easy to use and small wiki/blog hybrid software derived from
 Tipiwiki2 (http://tipiwiki.sourceforge.net/). Wikepage has some security features that
 Tipiwiki does not have, like password protected structure, and patched a number of important
-security flaws, RSS feed import and export support, table support, upload support,
+security flaws, RSS feed export support, table support, upload support,
 multilingual and multisite support...etc...
 
 Wikepage has two modes:
