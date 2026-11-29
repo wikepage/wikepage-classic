@@ -2,7 +2,7 @@
 /*	Wikepage N "Hertzsprung-Russel" Wiki/Blog Hybrid Engine
 	Copyleft (C) 2008 - 2004. Ankara, Turkiye.
 	http://www.wikepage.org/
-	For latest licence please visit [ www.gnu.org/copyleft/gpl.html ]
+	For latest license please visit [ www.gnu.org/copyleft/gpl.html ]
 	derived from Tipiwiki2 : Copyleft (C) 2003, Andreas Zwinkau, andi@buxach.de, GPL
 */
 // Sitename?
@@ -49,8 +49,9 @@ ini_set('url_rewriter.tags', "a=href,area=href,frame=src,input=src,fieldset=");
 session_start();
 $wiki_get="wiki";
 $servpath=$_SERVER['SCRIPT_FILENAME'];
-$info=pathinfo( $servpath );
-$path=$info[ 'dirname' ];
+$info=pathinfo($servpath);
+$path=$info['dirname'];
+$themedir = 'theme/'.$pagevars["theme"].'/';
 
 if(isset($_GET["lng"])){
 	$pagevars["lang_def"]=$_GET["lng"];
@@ -543,8 +544,8 @@ function showpage($file){
 	secure($image);
 	if ($image)
 		$raw="[".$image."]";
-	$content=filter( $raw ) . $content;
-	$menucontent=filter( $raw2 ) . $menucontent;
+	$content=filter($raw) . $content;
+	$menucontent=filter($raw2) . $menucontent;
 	// load template
 	// Checks Query string for Template variable, and uses specified template or defaults to index.html
 	$templatefile=$_GET['template'];
@@ -557,16 +558,16 @@ function showpage($file){
 }
 
 function editpage($file) {
-	global $path,$data_dir, $page_admin, $langu, $pagevars;
+	global $path,$data_dir, $page_admin, $langu, $pagevars, $themedir;
 	require ('lang/'.$langu.'.inc');
 	$already="";
 	$mainmenu="";
 	$filer="$data_dir/".$lang['blog_input_page'];
 	if (substr_count($file, "Entry-")!=0 or $file==$filer){
 		if($file!=$filer)
-			if(file_exists($file )) $already=file("$file");
-		if (file_exists("newentry.html"))
-			$template = file("newentry.html");
+			if(file_exists($file)) $already=file("$file");
+		if (file_exists($themedir."newentry.html"))
+			$template = file($themedir."newentry.html");
 		else
 			echo " (Newentry) ".$lang['filenotfound']."<br />\n";
 		$template=implode("", $template);
@@ -595,8 +596,8 @@ function editpage($file) {
 			$already=implode("", file( "$file" ));
 		//load menu file
 		$mainmenu=implode("", file('data/'.$langu.'_menu.txt'));
-		if(file_exists("edit.html"))
-			$template=file("edit.html");
+		if(file_exists($themedir."edit.html"))
+			$template=file($themedir."edit.html");
 		else
 			echo " (Edit) ".$lang['filenotfound']."<br />\n";
 		$template=implode("", $template);
